@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semester Grade Calculator</title>
+</head>
+<body>
+    <div style="max-width: 600px; margin: 20px auto; font-family: Arial, sans-serif; padding: 20px; border: 2px solid #2d3b45; border-radius: 8px; background-color: #f8f9fa;">
+        
+        <h2 style="color: #2d3b45; text-align: center; margin-top: 0;">Semester Grade Calculator</h2>
+        
+        <div style="background-color: #e3f2fd; padding: 15px; border-left: 4px solid #1976d2; margin-bottom: 20px;">
+            <p style="margin: 0; font-size: 14px; color: #1565c0;">
+                <strong>How to use:</strong> Enter any <strong>three</strong> of the four values below, then click "Calculate" to find the missing grade.
+            </p>
+        </div>
+
+        <div style="background-color: white; padding: 20px; border-radius: 6px; margin-bottom: 20px;">
+            
+            <div style="margin-bottom: 15px;">
+                <label for="q1" style="display: block; font-weight: bold; margin-bottom: 5px; color: #2d3b45;">Quarter 1 Grade:</label>
+                <input type="number" id="q1" min="0" max="100" step="0.01" style="width: 100%; padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label for="q2" style="display: block; font-weight: bold; margin-bottom: 5px; color: #2d3b45;">Quarter 2 Grade:</label>
+                <input type="number" id="q2" min="0" max="100" step="0.01" style="width: 100%; padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label for="exam" style="display: block; font-weight: bold; margin-bottom: 5px; color: #2d3b45;">Final Exam Grade:</label>
+                <input type="number" id="exam" min="0" max="100" step="0.01" style="width: 100%; padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label for="semester" style="display: block; font-weight: bold; margin-bottom: 5px; color: #2d3b45;">Desired Semester Grade:</label>
+                <input type="number" id="semester" min="0" max="100" step="0.01" style="width: 100%; padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+            </div>
+
+            <button onclick="calculateGrade()" style="width: 100%; padding: 12px; font-size: 16px; font-weight: bold; color: white; background-color: #1976d2; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+                Calculate
+            </button>
+
+            <button onclick="clearFields()" style="width: 100%; padding: 10px; font-size: 14px; color: #666; background-color: #e0e0e0; border: none; border-radius: 4px; cursor: pointer; margin-top: 8px;">
+                Clear All
+            </button>
+
+        </div>
+
+        <div id="result" style="display: none; padding: 15px; border-radius: 6px; font-size: 16px; font-weight: bold; text-align: center;"></div>
+
+        <div style="background-color: #fff3cd; padding: 12px; border-left: 4px solid #ffc107; margin-top: 20px; font-size: 13px; color: #856404;">
+            <strong>Formula:</strong> Semester Grade = (3/7 × Q1) + (3/7 × Q2) + (1/7 × Exam)
+        </div>
+
+    </div>
+
+    <script>
+        function calculateGrade() {
+            const q1 = document.getElementById('q1').value;
+            const q2 = document.getElementById('q2').value;
+            const exam = document.getElementById('exam').value;
+            const semester = document.getElementById('semester').value;
+            const resultDiv = document.getElementById('result');
+
+            // Count how many fields are filled
+            const filled = [q1, q2, exam, semester].filter(val => val !== '').length;
+
+            if (filled !== 3) {
+                resultDiv.style.display = 'block';
+                resultDiv.style.backgroundColor = '#ffebee';
+                resultDiv.style.color = '#c62828';
+                resultDiv.style.borderLeft = '4px solid #c62828';
+                resultDiv.innerHTML = '⚠️ Please enter exactly THREE values and leave ONE blank.';
+                return;
+            }
+
+            let result;
+            let resultType;
+
+            // Calculate the missing value
+            if (q1 === '') {
+                // Calculate Q1: (Semester - 3/7*Q2 - 1/7*Exam) / (3/7)
+                result = (parseFloat(semester) - (3/7 * parseFloat(q2)) - (1/7 * parseFloat(exam))) / (3/7);
+                resultType = 'Quarter 1 Grade';
+            } else if (q2 === '') {
+                // Calculate Q2: (Semester - 3/7*Q1 - 1/7*Exam) / (3/7)
+                result = (parseFloat(semester) - (3/7 * parseFloat(q1)) - (1/7 * parseFloat(exam))) / (3/7);
+                resultType = 'Quarter 2 Grade';
+            } else if (exam === '') {
+                // Calculate Exam: (Semester - 3/7*Q1 - 3/7*Q2) / (1/7)
+                result = (parseFloat(semester) - (3/7 * parseFloat(q1)) - (3/7 * parseFloat(q2))) / (1/7);
+                resultType = 'Final Exam Grade';
+            } else if (semester === '') {
+                // Calculate Semester: 3/7*Q1 + 3/7*Q2 + 1/7*Exam
+                result = (3/7 * parseFloat(q1)) + (3/7 * parseFloat(q2)) + (1/7 * parseFloat(exam));
+                resultType = 'Semester Grade';
+            }
+
+            // Display result
+            result = Math.round(result * 100) / 100; // Round to 2 decimal places
+            
+            resultDiv.style.display = 'block';
+            
+            if (result < 0 || result > 100) {
+                resultDiv.style.backgroundColor = '#ffebee';
+                resultDiv.style.color = '#c62828';
+                resultDiv.style.borderLeft = '4px solid #c62828';
+                resultDiv.innerHTML = '⚠️ Result is outside the 0-100 range: ' + result.toFixed(2) + '<br><span style="font-size: 14px; font-weight: normal;">This may indicate your target is not achievable.</span>';
+            } else {
+                resultDiv.style.backgroundColor = '#e8f5e9';
+                resultDiv.style.color = '#2e7d32';
+                resultDiv.style.borderLeft = '4px solid #4caf50';
+                resultDiv.innerHTML = '✓ ' + resultType + ': ' + result.toFixed(2) + '%';
+            }
+        }
+
+        function clearFields() {
+            document.getElementById('q1').value = '';
+            document.getElementById('q2').value = '';
+            document.getElementById('exam').value = '';
+            document.getElementById('semester').value = '';
+            document.getElementById('result').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
